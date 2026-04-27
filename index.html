@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي الـ 50 سؤال - قيس جازي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        .slide-in-right { animation: slideInRight 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Option Button Styles */
+        .option-btn {
+            background-color: #1e293b;
+            border: 2px solid #334155;
+            transition: all 0.2s ease;
+        }
+        .option-btn:active { transform: scale(0.98); }
+        
+        /* States */
+        .correct-ans {
+            background-color: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            color: #34d399 !important;
+        }
+        .wrong-ans {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: #f87171 !important;
+        }
+        .disabled-btn { pointer-events: none; }
+
+        /* Neon Glow */
+        .glow-text { text-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900/90 backdrop-blur-sm border-b border-slate-800 sticky top-0 z-50 px-4 py-4 shadow-lg">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <h1 class="text-xl font-bold text-sky-400 glow-text">تحدي الـ 50 سؤال (جديد)</h1>
+            <div class="text-xs font-bold bg-sky-500/10 text-sky-300 px-3 py-1.5 rounded-full border border-sky-500/30 shadow-[0_0_8px_rgba(56,189,248,0.3)]">
+                إعداد: قيس جازي
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="max-w-md mx-auto mt-4">
+            <div class="flex justify-between text-xs text-slate-400 mb-1 font-bold">
+                <span id="question-counter">سؤال 1 من 50</span>
+                <span>النتيجة: <span id="current-score" class="text-emerald-400 text-sm">0</span></span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2">
+                <div id="progress-fill" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Quiz Area -->
+    <main class="flex-grow flex flex-col justify-center px-4 py-6 max-w-md mx-auto w-full relative">
+        
+        <!-- Question Card -->
+        <div id="quiz-card" class="w-full slide-in-right">
+            <div class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700/50 mb-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-sky-500/5 rounded-bl-full -z-0"></div>
+                <h2 id="question-text" class="text-xl font-bold text-white leading-relaxed relative z-10">
+                    <!-- Question will appear here -->
+                </h2>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="flex flex-col gap-3">
+                <!-- Options will appear here -->
+            </div>
+        </div>
+
+        <!-- Result Screen (Hidden by default) -->
+        <div id="result-screen" class="hidden w-full text-center fade-in py-8">
+            <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-20 -right-20 w-40 h-40 bg-indigo-500/20 blur-3xl rounded-full"></div>
+                
+                <h2 class="text-3xl font-bold text-white mb-2">اكتمل التحدي الماسي!</h2>
+                <p class="text-slate-400 mb-8 font-medium">تم تصميم الأسئلة والمراجعة بواسطة <br><span class="text-sky-400 font-bold text-lg inline-block mt-2">قيس جازي</span></p>
+                
+                <!-- Score Circle -->
+                <div class="w-36 h-36 mx-auto relative flex items-center justify-center rounded-full bg-slate-900 border-4 border-slate-700 mb-6 shadow-[0_0_30px_rgba(99,102,241,0.2)]">
+                    <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                        <path id="score-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="0, 100" class="transition-all duration-1000 ease-out" />
+                    </svg>
+                    <div class="text-center">
+                        <span id="final-score" class="text-4xl font-bold text-white block">0</span>
+                        <span class="text-sm text-slate-400 block mt-1">من 50</span>
+                    </div>
+                </div>
+                
+                <h3 id="feedback-title" class="text-2xl font-bold mb-2"></h3>
+                <p id="feedback-msg" class="text-slate-300 text-sm leading-relaxed mb-8"></p>
+                
+                <button onclick="location.reload()" class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg hover:opacity-90 active:scale-95 transition-all">
+                    تحدي مرة أخرى لتثبيت الحفظ
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        // 50 NEW Quiz Questions
+        const questions = [
+            { q: "الفرق الجوهري بين الحق والحرية يكمن في أن الحق هو:", options: ["فعل عفوي مجاني", "سلطة أو مكنة يقرها ويحميها القانون", "ممارسة بلا قيود نهائياً", "مقتصر على الأمور المالية"], ans: 1 },
+            { q: "انعدام الإكراه والضغط هو الجوهر الأساسي لمفهوم:", options: ["الواجب", "الحرية", "الالتزام", "العدل"], ans: 1 },
+            { q: "الحق في التعبير عن الرأي بأشكاله المختلفة يصنف بشكل دقيق كحق:", options: ["فكري وثقافي", "شخصي تقليدي", "اقتصادي", "اجتماعي"], ans: 0 },
+            { q: "الحقوق المرتبطة بكيان الإنسان المادي والمعنوي وحمايته من الاعتداء تسمى:", options: ["حقوق فكرية", "حقوق سياسية", "حقوق شخصية تقليدية", "حقوق اجتماعية"], ans: 2 },
+            { q: "الحق في المشاركة في إدارة الشؤون العامة للبلاد يصنف كحق:", options: ["اقتصادي", "سياسي", "شخصي", "ثقافي"], ans: 1 },
+            { q: "مستوى المعيشة اللائق وتوفير الرعاية الاجتماعية يصنف ضمن الحقوق:", options: ["الاقتصادية والاجتماعية", "السياسية", "الشخصية", "الفكرية"], ans: 0 },
+            { q: "من الناحية الفلسفية، أيهما يعتبر أوسع نطاقاً وعمومية ومجردة أكثر؟", options: ["الحق", "الواجب", "الحرية", "السلطة"], ans: 2 },
+            { q: "المبدأ الإسلامي الذي يعادل المفهوم الحديث للمشاركة السياسية وإبداء الرأي هو:", options: ["المساواة", "العدل", "الشورى", "الأمانة"], ans: 2 },
+            { q: "كيف تنظر الشريعة الإسلامية لحق الحياة؟", options: ["حق تختص به الدولة فقط", "هبة من الله لا يجوز المساس بها", "حق يمكن التنازل عنه", "خاص بالمسلمين فقط"], ans: 1 },
+            { q: "مبدأ (لا فضل لعربي على أعجمي إلا بالتقوى) يرسخ في الإسلام قاعدة:", options: ["الحرية الاقتصادية", "الشورى", "المساواة وعدم التمييز", "حق التملك"], ans: 2 },
+            { q: "المذهب الذي يعتبر أن تدخل الدولة هو 'شر لا بد منه' ويجب تقليله للحد الأدنى لحماية الأمن فقط هو:", options: ["المذهب الاشتراكي", "المذهب الفردي (الرأسمالي)", "المذهب الاجتماعي", "الشيوعية"], ans: 1 },
+            { q: "المذهب الذي ينظر للملكية الفردية لوسائل الإنتاج على أنها سبب الاستغلال وظهور الطبقية:", options: ["المذهب الفردي", "الرأسمالية", "المذهب الاشتراكي", "المذهب الاجتماعي"], ans: 2 },
+            { q: "المنهج الذي يسعى لتحويل وسائل الإنتاج الكبرى إلى ملكية عامة (للدولة) هو:", options: ["الرأسمالية المطلقة", "المذهب الاشتراكي", "الفردية", "الخصخصة"], ans: 1 },
+            { q: "الموقف الاقتصادي للمذهب 'الاجتماعي' يتمثل في:", options: ["منع التملك الفردي تماماً", "الاعتراف بالملكية الفردية مع تدخل الدولة لتحقيق التوازن", "ترك السوق حراً بلا أي قيود", "تأميم جميع الشركات"], ans: 1 },
+            { q: "أسبقية الإقرار الشامل بحقوق الإنسان واحترامها تاريخياً تعود إلى:", options: ["الإعلان العالمي 1948", "الديانات السماوية (كالشريعة الإسلامية)", "الثورة الفرنسية", "ميثاق الأمم المتحدة"], ans: 1 },
+            { q: "التركيز على 'إلغاء الفروق الطبقية' هو الشعار الأول والأهم للمذهب:", options: ["الرأسمالي", "الاجتماعي", "الاشتراكي", "الفردي"], ans: 2 },
+            { q: "ما هي السلبية الأبرز للرأسمالية المتطرفة (المذهب الفردي المطلق)؟", options: ["تكدس الثروة في يد فئة قليلة وظلم العمال", "انعدام الإنتاجية", "تدخل الدولة المبالغ فيه", "إلغاء الحافز الفردي للعمل"], ans: 0 },
+            { q: "المنظمة الدولية التي تأسس ميثاقها لحفظ السلم والأمن وحقوق الإنسان بعد الحرب العالمية الثانية هي:", options: ["عصبة الأمم", "مجلس الأمن", "منظمة الصحة", "الأمم المتحدة"], ans: 3 },
+            { q: "صدر الإعلان العالمي لحقوق الإنسان عن:", options: ["محكمة العدل الدولية", "مجلس الأمن", "الجمعية العامة للأمم المتحدة", "البرلمان الأوروبي"], ans: 2 },
+            { q: "وفقاً لرأي فقهي قانوني واسع، الإعلان العالمي لحقوق الإنسان (1948) يعتبر:", options: ["معاهدة عسكرية ملزمة", "إعلاناً للمبادئ وتوجيهات أدبية وسياسية", "قانوناً يطبق بالقوة الجبرية فوراً", "دستوراً موحداً لكل العالم"], ans: 1 },
+            { q: "ما هو السبب الرئيسي لإصدار 'العهدين الدوليين' عام 1966؟", options: ["لإلغاء الإعلان العالمي", "لتحويل مبادئ الإعلان العالمي إلى التزامات تعاهدية مفصلة", "لمعاقبة الدول المنهزمة في الحرب", "لإنشاء محكمة دولية"], ans: 1 },
+            { q: "العهد الدولي الأول (1966) ركز وفصّل في:", options: ["الحقوق المدنية والسياسية", "الحقوق الاقتصادية والاجتماعية والثقافية", "حقوق البيئة فقط", "قوانين التجارة العالمية"], ans: 0 },
+            { q: "العهد الدولي الثاني (1966) خصص لـ:", options: ["حقوق الطفل حصراً", "الحقوق المدنية", "الحقوق الاقتصادية والاجتماعية والثقافية", "قوانين الحرب"], ans: 2 },
+            { q: "تزداد القيمة القانونية والإلزامية لمبادئ الإعلان العالمي لحقوق الإنسان عندما:", options: ["يتم ترجمتها للغات عدة", "يتم تضمين نصوصها في الدساتير الوطنية للدول", "تدرس في الجامعات", "تُنشر في الصحف"], ans: 1 },
+            { q: "مبدأ 'عدم التمييز' بسبب العرق أو اللون أو الجنس أو الدين، تم التأكيد عليه دولياً لأول مرة في:", options: ["اتفاقية جنيف", "ميثاق الأمم المتحدة والإعلان العالمي", "الدستور الأمريكي", "العهد الدولي للحقوق الاقتصادية"], ans: 1 },
+            { q: "حسب الدستور الأردني: 'لا يجوز إبعاد أي أردني عن ديار المملكة'. هذا يندرج تحت:", options: ["حق التنقل والإقامة", "حق اللجوء السياسي", "حق الملكية", "حق الانتخاب"], ans: 0 },
+            { q: "تسليم 'اللاجئين السياسيين' (الذين لجأوا بسبب مبادئهم) في الدستور الأردني:", options: ["جائز بشرط مالي", "غير جائز قانونياً لحمايتهم", "متروك لقرار المختار", "إلزامي خلال 24 ساعة"], ans: 1 },
+            { q: "الشرط الدستوري لممارسة الشعائر الدينية بحرية في الأردن هو ألا تكون:", options: ["في أماكن عامة", "مخلة بالنظام العام أو منافية للآداب", "تزيد عن ساعة واحدة", "تتطلب استخدام مكبرات صوت"], ans: 1 },
+            { q: "وفقاً للتشريعات الأردنية الحديثة، تخصيص مقاعد 'كوتا' يهدف بشكل أساسي إلى:", options: ["زيادة عدد النواب", "تقليل التكاليف", "تمكين المرأة والبادية سياسياً واجتماعياً", "إرضاء الأحزاب فقط"], ans: 2 },
+            { q: "كفل الدستور الأردني حق التجمع السلمي وعقد الاجتماعات بشرط:", options: ["أن تكون سرية", "موافقة جميع الجيران", "أن تكون ضمن حدود القانون", "ألا تناقش أموراً سياسية"], ans: 2 },
+            { q: "التعليم في المدارس الحكومية للمراحل الأساسية في الأردن هو:", options: ["إلزامي ومجاني", "إلزامي ومدفوع جزئياً", "اختياري ومجاني", "اختياري ومدفوع"], ans: 0 },
+            { q: "مصادرة الأملاك الخاصة في الأردن:", options: ["متاحة للدولة في أي وقت", "ممنوعة قطعياً إلا للمنفعة العامة ومقابل تعويض عادل", "مسموحة للشركات الكبرى فقط", "تتم بقرار من البلدية دون تعويض"], ans: 1 },
+            { q: "إقرار نظام 'القائمة الحزبية الوطنية' في الانتخابات الأردنية يهدف إلى:", options: ["تقليل عدد المقترعين", "تطوير الحياة السياسية والانتقال للحكومات البرلمانية", "إلغاء دور العشائر", "زيادة مدة المجلس"], ans: 1 },
+            { q: "تأسيس النقابات المهنية (كالأطباء والمهندسين) يعتبر تطبيقاً لحق:", options: ["سياسي", "شخصي", "تكوين الجمعيات والنقابات (اجتماعي/اقتصادي)", "فكري"], ans: 2 },
+            { q: "حظر العمل القسري (السخرة) في الدستور يُستثنى منه قانوناً:", options: ["أعمال النظافة", "حالات الطوارئ أو الكوارث أو تنفيذاً لحكم قضائي", "العمل في الزراعة", "لا يوجد أي استثناء إطلاقاً"], ans: 1 },
+            { q: "حق الأردنيين في مخاطبة السلطات العامة يجب أن يكون:", options: ["عن طريق محامٍ فقط", "فيما ينوبهم من أمور شخصية أو صلة بالشؤون العامة", "بشكل جماعي فقط", "للشكاوى المالية فقط"], ans: 1 },
+            { q: "يعتبر الأمن وحماية النفس والجسد من:", options: ["الحقوق الفكرية", "الحقوق السياسية", "الحريات الشخصية الأساسية", "الحقوق الاقتصادية"], ans: 2 },
+            { q: "هل يجوز للشرطة تفتيش مسكن ليلاً دون مذكرة قانونية طارئة أو تلبس بجرية؟", options: ["نعم في أي وقت", "لا، حرمة المسكن مصانة دستورياً", "نعم إذا اشتبهوا فقط", "نعم بموافقة حارس العمارة"], ans: 1 },
+            { q: "مراقبة المراسلات والمكالمات الهاتفية في الأردن:", options: ["متاحة للجميع", "تتم بشكل عشوائي", "سرية ولا تخضع للمراقبة إلا بأمر قضائي", "مراقبة دائماً للأغراض الأمنية"], ans: 2 },
+            { q: "تخفيض سن الترشح والانتخاب والانضمام للأحزاب لـ 18 عاماً يهدف إلى:", options: ["زيادة الإيرادات", "تمكين الشباب وتفعيل دورهم السياسي", "تقليل سن التقاعد", "إشغال وقت فراغهم"], ans: 1 },
+            { q: "تولي الوظائف العامة في الدولة يعتبر:", options: ["حكراً على فئة معينة", "حقاً لكل أردني تتوافر فيه الشروط والكفاءة", "يتم بالقرعة", "حقاً للأكبر سناً فقط"], ans: 1 },
+            { q: "التمييز بين الأردنيين في الحقوق والواجبات بسبب العرق أو اللغة أو الدين هو:", options: ["مسموح في القطاع الخاص", "متروك لتقدير المسؤول", "محظور دستورياً بشكل قاطع", "مسموح في الوظائف العليا فقط"], ans: 2 },
+            { q: "توفير 'الضمان الاجتماعي' يعكس التزام الدولة بـ:", options: ["التمكين السياسي", "تحقيق الأمن الاقتصادي والاجتماعي", "حرية الصحافة", "حقوق الملكية الفكرية"], ans: 1 },
+            { q: "حرية الصحافة والطباعة والنشر في الأردن:", options: ["مكفولة ضمن حدود القانون", "مطلقة بدون رقابة قانونية", "ممنوعة تماماً", "مقتصرة على الصحف الورقية"], ans: 0 },
+            { q: "من يقرر إلزامية تطبيق المعاهدات الدولية (التي تمس حقوق الأردنيين) داخل الأردن لتصبح نافذة؟", options: ["الأمم المتحدة", "مصادقة السلطة التشريعية ونشرها بالجريدة الرسمية", "النقابات المهنية", "المحكمة الجنائية الدولية"], ans: 1 },
+            { q: "يعتبر توفير التأمين الصحي للمواطنين من التزامات الدولة تجاه الحقوق:", options: ["السياسية", "الاقتصادية والاجتماعية", "الفكرية والثقافية", "الشخصية"], ans: 1 },
+            { q: "ما هو المرجع الدستوري الأساسي لضمان استقلالية القضاء وحماية حقوق الأفراد؟", options: ["السلطة التنفيذية", "الدستور والمجلس القضائي", "نقابة المحامين", "وزارة الداخلية"], ans: 1 },
+            { q: "الدفاع عن الوطن وفقاً للتشريعات يعتبر:", options: ["اختيارياً", "للعسكريين فقط", "واجب مقدس وحق في نفس الوقت", "مهمة القوات الخارجية"], ans: 2 },
+            { q: "الحق الذي يضمن عدم توقيف شخص إلا وفق أحكام القانون يسمى:", options: ["ضمانات الحرية والأمن الشخصي", "حق التنقل", "الحرية الاقتصادية", "حق اللجوء"], ans: 0 },
+            { q: "إذا تعارض قانون محلي مع نص دستوري صريح يتعلق بحقوق الإنسان، فأيهما يُغلب؟", options: ["القانون المحلي لأنه أحدث", "يُترك للقاضي", "النص الدستوري لأنه الأعلى مرتبة والأساس", "المعاهدات الدولية مباشرة"], ans: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // DOM Elements
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressFill = document.getElementById('progress-fill');
+        const currentScore = document.getElementById('current-score');
+        const quizCard = document.getElementById('quiz-card');
+
+        // Initialize App
+        function init() {
+            // Un-comment the line below if you want questions to appear in random order every time
+            // questions.sort(() => Math.random() - 0.5); 
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            canAnswer = true;
+            const q = questions[currentQuestion];
+            
+            // Update UI Counters
+            questionCounter.innerText = `سؤال ${currentQuestion + 1} من ${questions.length}`;
+            progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            // Card Entry Animation
+            quizCard.classList.remove('slide-in-right');
+            void quizCard.offsetWidth; // trigger reflow
+            quizCard.classList.add('slide-in-right');
+
+            questionText.innerText = q.q;
+            optionsContainer.innerHTML = '';
+
+            // Render Options (with original or randomized logic)
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-right p-4 rounded-xl font-medium text-slate-200 flex items-center justify-between mb-1';
+                btn.onclick = () => handleAnswer(index, btn);
+                
+                const spanText = document.createElement('span');
+                spanText.innerText = opt;
+                
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'w-5 h-5 rounded-full border-2 border-slate-600 flex-shrink-0 ml-3 icon-indicator flex items-center justify-center';
+
+                btn.appendChild(spanText);
+                btn.appendChild(iconDiv);
+                
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, btnElement) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const q = questions[currentQuestion];
+            const allBtns = optionsContainer.querySelectorAll('button');
+            
+            allBtns.forEach(b => b.classList.add('disabled-btn'));
+
+            // Check correctness
+            if (selectedIndex === q.ans) {
+                score++;
+                currentScore.innerText = score;
+                btnElement.classList.add('correct-ans');
+                btnElement.querySelector('.icon-indicator').innerHTML = `<svg class="w-full h-full text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>`;
+                btnElement.querySelector('.icon-indicator').classList.replace('border-slate-600', 'border-transparent');
+            } else {
+                btnElement.classList.add('wrong-ans');
+                btnElement.querySelector('.icon-indicator').innerHTML = `<svg class="w-full h-full text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>`;
+                btnElement.querySelector('.icon-indicator').classList.replace('border-slate-600', 'border-transparent');
+                
+                // Show the correct answer
+                const correctBtn = allBtns[q.ans];
+                correctBtn.classList.add('correct-ans');
+            }
+
+            // Auto advance
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1200); // 1.2 seconds delay
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').style.display = 'none';
+            document.querySelector('header').style.display = 'none';
+            
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').innerText = score;
+            const percentage = (score / questions.length) * 100;
+            
+            setTimeout(() => {
+                document.getElementById('score-ring').setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+
+            const titleObj = document.getElementById('feedback-title');
+            const msgObj = document.getElementById('feedback-msg');
+
+            if (score >= 45) {
+                titleObj.innerText = "عبقري! أداء استثنائي 👑";
+                titleObj.className = "text-2xl font-bold text-emerald-400 mb-2";
+                msgObj.innerText = "أنت تتقن كل زوايا وتفاصيل الدستور والمواثيق. العلامة الكاملة بانتظارك!";
+            } else if (score >= 35) {
+                titleObj.innerText = "ممتاز جداً، مستوى مشرف 🌟";
+                titleObj.className = "text-2xl font-bold text-sky-400 mb-2";
+                msgObj.innerText = "إجاباتك تدل على فهم عميق للمادة. راجع الأخطاء البسيطة فقط.";
+            } else if (score >= 25) {
+                titleObj.innerText = "جيد، ولكن يمكنك الوصول للقمة 💪";
+                titleObj.className = "text-2xl font-bold text-indigo-400 mb-2";
+                msgObj.innerText = "لديك الأساسيات، لكن بعض التفاصيل القانونية الدقيقة غابت عنك. تدرب أكثر.";
+            } else {
+                titleObj.innerText = "تحتاج إلى مراجعة شاملة 📚";
+                titleObj.className = "text-2xl font-bold text-red-400 mb-2";
+                msgObj.innerText = "لا تقلق، هذا التحدي صُمم لكشف نقاط ضعفك. اقرأ المادة بتركيز وأعد التحدي.";
+            }
+        }
+
+        // Boot the app
+        init();
+    </script>
+</body>
+</html>
+
+```
